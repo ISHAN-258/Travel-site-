@@ -3296,7 +3296,8 @@ function toggleDark(){
     slides[cur].classList.add('active');
     dotsWrap.children[cur].classList.add('active');
     thumbsWrap.children[cur].classList.add('active');
-    thumbsWrap.children[cur].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+    const activeThumb = thumbsWrap.children[cur];
+    thumbsWrap.scrollTo({left: activeThumb.offsetLeft - thumbsWrap.offsetWidth/2 + activeThumb.offsetWidth/2, behavior:'smooth'});
     resetTimer();
   }
 
