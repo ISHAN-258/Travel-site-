@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+
+# Block nothing — full site is public
+Disallow:
+
+# Sitemap location
+Sitemap: https://tripathitravels.com/sitemap.xml
+
+# Google bot specific
+User-agent: Googlebot
+Allow: /
+Crawl-delay: 1
+
+# Bing
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 2
