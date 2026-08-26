@@ -3470,7 +3470,7 @@ function toggleDark(){
 <!-- ── LIVE REVIEWS SECTION (injected after static testimonials) ── -->
 <script>
 // ── CONFIG — replace SHEET_URL with your published Apps Script URL ──
-const REVIEWS_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+const REVIEWS_URL = 'https://script.google.com/macros/s/AKfycbwpMAdh6FZbT9LqlQ-kUcAi2u7R0ltB2trLjFz629iRrg2W-ynGhEJpzePvUXELcJQ0tA/exec';
 
 // ── POPUP LOGIC ──
 function closeReviewPopup(){
@@ -3489,7 +3489,7 @@ window.addEventListener('DOMContentLoaded',()=>{
      localStorage.getItem('rvPopupDismissed')!=='1'){
     setTimeout(()=>{
       document.getElementById('reviewPopup').classList.add('show');
-    }, 30000);
+    }, 5000); // 5s after returning from WhatsApp
   }
 });
 
@@ -3519,9 +3519,9 @@ function submitReview(){
   if(!text){alert('Please write a review');return;}
 
   // POST to Apps Script (Ishan sets this URL)
-  fetch(REVIEWS_URL, {
+  fetch(REVIEWS_URL+'?action=post', {
     method:'POST',
-    headers:{'Content-Type':'application/json'},
+    headers:{'Content-Type':'text/plain'},// Apps Script needs text/plain for doPost
     body: JSON.stringify({name, rating:rvRating, text, date: new Date().toLocaleDateString('en-IN')})
   }).then(()=>{
     document.getElementById('reviewPopup').innerHTML =
@@ -3539,26 +3539,36 @@ function submitReview(){
 function renderStars(n){ return '★'.repeat(n)+'☆'.repeat(5-n); }
 
 function loadLiveReviews(){
-  if(REVIEWS_URL==='YOUR_APPS_SCRIPT_WEB_APP_URL_HERE') return;
   const grid = document.getElementById('liveReviewsGrid');
   const status = document.getElementById('liveReviewsStatus');
   if(!grid) return;
   status.style.display='block';
   status.textContent='Loading reviews...';
-  fetch(REVIEWS_URL)
-    .then(r=>r.json())
+  // Apps Script requires no-cors OR jsonp — using URL with callback trick
+  fetch(REVIEWS_URL, {redirect:'follow'})
+    .then(r=>{
+      if(!r.ok) throw new Error('fetch failed');
+      return r.json();
+    })
     .then(data=>{
       status.style.display='none';
-      if(!data.length){ status.textContent='No reviews yet.'; status.style.display='block'; return; }
+      if(!Array.isArray(data)||!data.length){
+        status.textContent='No approved reviews yet.';
+        status.style.display='block';
+        return;
+      }
       grid.innerHTML = data.map(r=>`
         <div class="live-rv-card">
           <div class="live-rv-stars">${renderStars(+r.rating)}</div>
           <p class="live-rv-text">"${r.text}"</p>
           <div class="live-rv-author">— ${r.name}</div>
-          <div class="live-rv-date">${r.date}</div>
+          <div class="live-rv-date">${r.date||''}</div>
         </div>`).join('');
     })
-    .catch(()=>{ status.textContent='Could not load reviews.'; });
+    .catch(err=>{
+      console.warn('Reviews fetch error:',err);
+      status.style.display='none'; // fail silently — don't show error to user
+    });
 }
 
 document.addEventListener('DOMContentLoaded', loadLiveReviews);
