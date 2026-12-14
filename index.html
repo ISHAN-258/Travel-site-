@@ -3327,6 +3327,12 @@ function setLang(lang) {
 }
 
 
+// Escape text from visitors so a review can never inject HTML or scripts
+function escHtml(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function safeRating(n) { n = Math.round(+n) || 0; return Math.min(5, Math.max(0, n)); }
+
 // ── DYNAMIC REVIEWS from reviews.json
 async function loadReviews() {
   try {
@@ -3339,8 +3345,9 @@ async function loadReviews() {
     track.innerHTML = ''; // Clear static cards
 
     data.reviews.forEach(r => {
-      const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
-      const initials = r.name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+      const rating = safeRating(r.rating);
+      const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+      const initials = escHtml(String(r.name || '').split(' ').map(w => w[0] || '').join('').substring(0,2).toUpperCase());
       const card = document.createElement('div');
       card.className = 'testi-card';
       card.innerHTML = `
@@ -3348,12 +3355,12 @@ async function loadReviews() {
           <div class="stars">${stars}</div>
           <div class="quote-mark">"</div>
         </div>
-        <p class="testi-text">${r.text}</p>
+        <p class="testi-text">${escHtml(r.text)}</p>
         <div class="testi-author">
           <div class="author-avatar">${initials}</div>
           <div>
-            <div class="author-name">${r.name}</div>
-            <div class="author-place">${r.place || ''}</div>
+            <div class="author-name">${escHtml(r.name)}</div>
+            <div class="author-place">${escHtml(r.place)}</div>
           </div>
         </div>`;
       track.appendChild(card);
@@ -3534,7 +3541,7 @@ function submitReview(){
 }
 
 // ── LOAD LIVE REVIEWS FROM GOOGLE SHEETS ──
-function renderStars(n){ return '★'.repeat(n)+'☆'.repeat(5-n); }
+function renderStars(n){ n = safeRating(n); return '★'.repeat(n)+'☆'.repeat(5-n); }
 
 function loadLiveReviews(){
   const grid = document.getElementById('liveReviewsGrid');
@@ -3558,9 +3565,9 @@ function loadLiveReviews(){
       grid.innerHTML = data.map(r=>`
         <div class="live-rv-card">
           <div class="live-rv-stars">${renderStars(+r.rating)}</div>
-          <p class="live-rv-text">"${r.text}"</p>
-          <div class="live-rv-author">— ${r.name}</div>
-          <div class="live-rv-date">${r.date||''}</div>
+          <p class="live-rv-text">"${escHtml(r.text)}"</p>
+          <div class="live-rv-author">— ${escHtml(r.name)}</div>
+          <div class="live-rv-date">${escHtml(r.date)}</div>
         </div>`).join('');
     })
     .catch(err=>{
