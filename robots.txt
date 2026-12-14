@@ -1,8 +1,8 @@
 User-agent: *
 Allow: /
 
-# Block nothing — full site is public
-Disallow:
+# Admin page stays out of search results
+Disallow: /admin.html
 
 # Sitemap location
 Sitemap: https://tripathitravels.com/sitemap.xml
@@ -10,9 +10,11 @@ Sitemap: https://tripathitravels.com/sitemap.xml
 # Google bot specific
 User-agent: Googlebot
 Allow: /
+Disallow: /admin.html
 Crawl-delay: 1
 
 # Bing
 User-agent: Bingbot
 Allow: /
+Disallow: /admin.html
 Crawl-delay: 2

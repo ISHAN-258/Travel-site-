@@ -347,15 +347,33 @@ a{text-decoration:none;color:inherit}
 
 }
 
-#preloader.hide{opacity:0;visibility:hidden}
+#preloader{overflow:hidden}
+/* stop sideways scrolling on phones (nav + slide-in animations were wider than the screen) */
+html,body{overflow-x:clip}
+@media(max-width:420px){
+  nav .logo{font-size:1.15rem;letter-spacing:.5px}
+  .lang-toggle{transform:scale(.88);transform-origin:right center}
+}
+#preloader.hide{opacity:0;visibility:hidden;pointer-events:none}
 
 .pre-logo{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;letter-spacing:2px}
 
 .pre-logo span{color:var(--primary)}
 
 .pre-counter{font-family:'DM Sans',sans-serif;font-size:2.4rem;font-weight:700;color:var(--primary);line-height:1;min-width:100px;text-align:center;letter-spacing:2px}
-.pre-road-wrap{position:relative;width:380px;margin:16px 0}
-.pre-bus{position:absolute;top:-68px;left:0%;transform:translateX(-50%);transition:left 0.08s linear;filter:drop-shadow(0 6px 20px rgba(11,47,36,0.35))}
+.pre-road-wrap{position:relative;width:min(380px,80vw);margin:64px 0 16px}
+.pre-bus{position:absolute;top:-78px;left:0%;transform:translateX(-50%);transition:left 0.08s linear;filter:drop-shadow(0 10px 22px rgba(192,48,26,0.25))}
+.pre-bus svg{display:block;width:min(190px,44vw);height:auto}
+.tt-body{animation:ttBob .45s ease-in-out infinite alternate}
+.tt-wheel{transform-box:fill-box;transform-origin:center;animation:ttSpin .5s linear infinite}
+.tt-speed line{animation:ttSpeed .6s linear infinite}
+.tt-speed line:nth-child(2){animation-delay:.2s}.tt-speed line:nth-child(3){animation-delay:.4s}
+.tt-beam{animation:ttBeam 1.4s ease-in-out infinite alternate}
+@keyframes ttBob{from{transform:translateY(0)}to{transform:translateY(-1.5px)}}
+@keyframes ttSpin{to{transform:rotate(360deg)}}
+@keyframes ttSpeed{0%{transform:translateX(14px);opacity:0}40%{opacity:.8}100%{transform:translateX(-14px);opacity:0}}
+@keyframes ttBeam{from{opacity:.55}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.tt-body,.tt-wheel,.tt-speed line,.tt-beam{animation:none}}
 .pre-track{height:7px;background:rgba(255,255,255,0.08);border-radius:4px;margin-top:1rem;overflow:hidden;border:1px solid rgba(255,255,255,0.06)}
 .pre-fill{height:100%;width:0%;background:linear-gradient(90deg,#0B2F24,#D4AF37);border-radius:3px;transition:width 0.08s linear}
 .pre-pct{font-family:'DM Sans',sans-serif;font-size:0.65rem;font-weight:600;letter-spacing:3px;color:rgba(255,255,255,0.4);margin-top:10px;text-transform:uppercase}
@@ -1506,6 +1524,36 @@ footer{background:#080808;padding:80px 6% 40px;border-top:1px solid rgba(255,255
   transition:bottom .5s cubic-bezier(.4,0,.2,1);
 }
 #reviewPopup.show{bottom:24px}
+#reviewPopup{width:min(340px,calc(100vw - 32px));box-sizing:border-box;max-height:calc(100vh - 100px);overflow-y:auto}
+#reviewPopup.show ~ .review-fab{opacity:0;pointer-events:none;transform:scale(.6)}
+.rv-err{color:#ff8a75;font-size:.78rem;min-height:18px;margin:-6px 0 8px}
+.rv-thanks{display:none;text-align:center;padding:18px 6px}
+.rv-thanks .big{font-size:2rem}
+.rv-thanks b{display:block;color:#D4AF37;margin-top:6px}
+.rv-thanks small{color:rgba(255,255,255,.45);font-size:.8rem}
+#reviewPopup.done .rv-form{display:none}
+#reviewPopup.done .rv-thanks{display:block}
+/* floating "Give Review" button (left side, every screen) */
+.review-fab{
+  position:fixed;left:24px;bottom:28px;z-index:900;
+  display:flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,#D4AF37,#f3d77a);color:#1a1205;
+  border:none;border-radius:40px;padding:12px 18px 12px 14px;
+  font-family:'DM Sans',sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;
+  box-shadow:0 8px 24px rgba(212,175,55,.35);transition:transform .25s, box-shadow .25s;
+  animation:fabPop 4s ease-in-out infinite;
+}
+.review-fab:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 12px 30px rgba(212,175,55,.5)}
+.review-fab .fab-star{font-size:1.15rem;line-height:1;display:inline-block;animation:fabSpin 4s ease-in-out infinite}
+@keyframes fabPop{0%,82%,100%{transform:scale(1)}88%{transform:scale(1.1)}94%{transform:scale(.97)}}
+@keyframes fabSpin{0%,80%{transform:rotate(0)}95%,100%{transform:rotate(360deg)}}
+@media(max-width:700px){
+  .review-fab{left:12px;bottom:74px;padding:12px;border-radius:50%;width:50px;height:50px;justify-content:center}
+  .review-fab .fab-label{display:none}
+  #reviewPopup{right:16px}
+  #reviewPopup.show{bottom:70px}
+}
+@media (prefers-reduced-motion:reduce){.review-fab,.review-fab .fab-star{animation:none}}
 #reviewPopup h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:#D4AF37;margin-bottom:4px}
 #reviewPopup p{font-size:.8rem;color:rgba(255,255,255,0.5);margin-bottom:16px}
 .rv-stars-input{display:flex;gap:6px;margin-bottom:14px;cursor:pointer}
@@ -1557,103 +1605,116 @@ footer{background:#080808;padding:80px 6% 40px;border-top:1px solid rgba(255,255
   <div class="pre-counter" id="preCounter">0</div>
 
   <div class="pre-road-wrap">
-    <div class="pre-bus" id="preBus"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 175" width="150" height="88" aria-hidden="true">
-  <!-- shadow -->
-  <ellipse cx="150" cy="166" rx="125" ry="5" fill="#000" opacity="0.18"/>
+    <div class="pre-bus" id="preBus"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 150" width="190" height="84" aria-hidden="true" class="tt-bus">
+  <defs>
+    <linearGradient id="ttBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2a2e"/><stop offset=".55" stop-color="#151517"/><stop offset="1" stop-color="#0a0a0b"/>
+    </linearGradient>
+    <linearGradient id="ttGlass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b4a5a"/><stop offset=".5" stop-color="#16202b"/><stop offset="1" stop-color="#0b1118"/>
+    </linearGradient>
+    <linearGradient id="ttRed" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8b0000"/><stop offset=".6" stop-color="#c0301a"/><stop offset="1" stop-color="#e2553a"/>
+    </linearGradient>
+    <linearGradient id="ttGold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9c7a1c"/><stop offset=".5" stop-color="#f3d77a"/><stop offset="1" stop-color="#D4AF37"/>
+    </linearGradient>
+    <radialGradient id="ttBeam" cx="0" cy=".5" r="1">
+      <stop offset="0" stop-color="#fff6c8" stop-opacity=".75"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
 
-  <!-- ── DESTINATION BOARD (top-front) ── -->
-  <rect x="22" y="40" width="60" height="12" rx="3" fill="#D4AF37"/>
-  <text x="52" y="50" font-family="sans-serif" font-size="7" fill="#0B2F24" text-anchor="middle" font-weight="700" letter-spacing="1">JAUNPUR</text>
+  <!-- speed lines -->
+  <g class="tt-speed" stroke="#D4AF37" stroke-linecap="round" opacity=".55">
+    <line x1="2" y1="62" x2="26" y2="62" stroke-width="2"/>
+    <line x1="8" y1="82" x2="30" y2="82" stroke-width="1.5"/>
+    <line x1="0" y1="102" x2="22" y2="102" stroke-width="2"/>
+  </g>
 
-  <!-- ── BUS BODY ── -->
-  <rect x="20" y="52" width="260" height="88" rx="10" fill="#0B2F24"/>
+  <!-- headlight beam -->
+  <path d="M318 104 L340 92 L340 122 Z" fill="url(#ttBeam)" class="tt-beam"/>
 
-  <!-- upper gold stripe -->
-  <rect x="24" y="52" width="252" height="22" rx="10" fill="#8C6A16"/>
-  <rect x="24" y="64" width="252" height="10" fill="#8C6A16"/>
+  <!-- ground shadow -->
+  <ellipse cx="178" cy="141" rx="140" ry="5" fill="#000" opacity=".35"/>
 
-  <!-- gold pinstripe -->
-  <rect x="20" y="128" width="260" height="3" fill="#D4AF37"/>
-  <!-- lower champagne stripe -->
-  <rect x="20" y="131" width="260" height="9" rx="5" fill="#D4AF37" opacity="0.9"/>
+  <g class="tt-body">
+    <!-- body: sloped windshield at the front (right side, direction of travel) -->
+    <path d="M40 30 Q40 20 52 20 L282 20 Q298 20 306 32 L322 92 Q324 100 324 108 L324 120 Q324 128 316 128 L46 128 Q38 128 38 120 L38 38 Q38 30 40 30 Z" fill="url(#ttBody)"/>
+    <!-- roof highlight -->
+    <path d="M52 22 L282 22 Q294 22 300 30 L60 30 Q52 30 52 22 Z" fill="#fff" opacity=".07"/>
+    <!-- roof AC pod -->
+    <rect x="120" y="13" width="90" height="9" rx="4" fill="#1d1d20"/>
+    <rect x="124" y="15" width="82" height="2" rx="1" fill="#fff" opacity=".08"/>
 
-  <!-- ── FRONT FACE (left side) ── -->
-  <!-- front panel -->
-  <rect x="20" y="52" width="28" height="88" rx="10" fill="#0A2A1E"/>
-  <rect x="30" y="52" width="18" height="88" fill="#0A2A1E"/>
-  <!-- windshield -->
-  <rect x="22" y="56" width="22" height="34" rx="4" fill="#102A32"/>
-  <!-- windshield shine diagonal -->
-  <line x1="25" y1="58" x2="32" y2="72" stroke="white" stroke-width="2" opacity="0.35"/>
-  <line x1="30" y1="58" x2="36" y2="68" stroke="white" stroke-width="1" opacity="0.2"/>
-  <!-- front headlights (dual) -->
-  <rect x="22" y="94" width="10" height="7" rx="2" fill="#FFFDE7"/>
-  <rect x="22" y="94" width="10" height="3" rx="2" fill="#FFD700"/>
-  <rect x="22" y="104" width="10" height="5" rx="2" fill="#FFB300" opacity="0.7"/>
-  <!-- grille -->
-  <rect x="22" y="113" width="22" height="16" rx="3" fill="#061A10"/>
-  <line x1="22" y1="117" x2="44" y2="117" stroke="#D4AF37" stroke-width="0.8" opacity="0.6"/>
-  <line x1="22" y1="121" x2="44" y2="121" stroke="#D4AF37" stroke-width="0.8" opacity="0.6"/>
-  <line x1="22" y1="125" x2="44" y2="125" stroke="#D4AF37" stroke-width="0.8" opacity="0.6"/>
-  <line x1="29" y1="113" x2="29" y2="129" stroke="#D4AF37" stroke-width="0.8" opacity="0.4"/>
-  <line x1="36" y1="113" x2="36" y2="129" stroke="#D4AF37" stroke-width="0.8" opacity="0.4"/>
+    <!-- continuous glass band -->
+    <path d="M50 36 L276 36 Q288 36 293 46 L302 74 L50 74 Z" fill="url(#ttGlass)"/>
+    <!-- window pillars -->
+    <g fill="#0a0a0b">
+      <rect x="92" y="36" width="4" height="38"/><rect x="136" y="36" width="4" height="38"/>
+      <rect x="180" y="36" width="4" height="38"/><rect x="224" y="36" width="4" height="38"/>
+      <rect x="262" y="36" width="5" height="38"/>
+    </g>
+    <!-- glass reflections -->
+    <g fill="#fff" opacity=".14">
+      <path d="M56 38 L72 38 L60 72 L52 72 Z"/><path d="M100 38 L110 38 L98 72 L92 72 Z"/>
+      <path d="M144 38 L156 38 L144 72 L136 72 Z"/><path d="M188 38 L198 38 L186 72 L180 72 Z"/>
+      <path d="M272 40 L284 40 L294 70 L284 70 Z"/>
+    </g>
+    <!-- gold window trim -->
+    <path d="M50 75 L303 75" stroke="url(#ttGold)" stroke-width="1.6"/>
 
-  <!-- ── SIDE WINDOWS (upper row) ── -->
-  <rect x="52" y="58" width="32" height="22" rx="4" fill="#102A32"/>
-  <rect x="90" y="58" width="32" height="22" rx="4" fill="#102A32"/>
-  <rect x="128" y="58" width="32" height="22" rx="4" fill="#102A32"/>
-  <rect x="166" y="58" width="32" height="22" rx="4" fill="#102A32"/>
-  <rect x="204" y="58" width="32" height="22" rx="4" fill="#102A32"/>
-  <!-- window shine diagonals -->
-  <line x1="55" y1="61" x2="63" y2="74" stroke="white" stroke-width="1.5" opacity="0.3"/>
-  <line x1="93" y1="61" x2="101" y2="74" stroke="white" stroke-width="1.5" opacity="0.3"/>
-  <line x1="131" y1="61" x2="139" y2="74" stroke="white" stroke-width="1.5" opacity="0.3"/>
-  <line x1="169" y1="61" x2="177" y2="74" stroke="white" stroke-width="1.5" opacity="0.3"/>
-  <line x1="207" y1="61" x2="215" y2="74" stroke="white" stroke-width="1.5" opacity="0.3"/>
-  <!-- window top shine -->
-  <rect x="54" y="60" width="10" height="3" rx="1" fill="white" opacity="0.2"/>
-  <rect x="92" y="60" width="10" height="3" rx="1" fill="white" opacity="0.2"/>
-  <rect x="130" y="60" width="10" height="3" rx="1" fill="white" opacity="0.2"/>
-  <rect x="168" y="60" width="10" height="3" rx="1" fill="white" opacity="0.2"/>
-  <rect x="206" y="60" width="10" height="3" rx="1" fill="white" opacity="0.2"/>
+    <!-- red livery swoosh -->
+    <path d="M38 98 C110 80 210 78 324 92 L324 104 C210 92 110 96 38 112 Z" fill="url(#ttRed)"/>
+    <path d="M38 114 C120 98 220 96 324 106" stroke="url(#ttGold)" stroke-width="1.8" fill="none"/>
 
-  <!-- ── LOWER VENTS ── -->
-  <rect x="52" y="88" width="32" height="14" rx="3" fill="#061A10" opacity="0.6"/>
-  <rect x="90" y="88" width="32" height="14" rx="3" fill="#061A10" opacity="0.6"/>
-  <rect x="128" y="88" width="32" height="14" rx="3" fill="#061A10" opacity="0.6"/>
-  <rect x="166" y="88" width="32" height="14" rx="3" fill="#061A10" opacity="0.6"/>
+    <!-- name -->
+    <text x="150" y="88" font-family="'Playfair Display',Georgia,serif" font-size="11" font-weight="900" fill="#D4AF37" text-anchor="middle" letter-spacing="2.5">TRIPATHI TRAVELS</text>
 
-  <!-- ── DOOR (rear) ── -->
-  <rect x="242" y="88" width="32" height="52" rx="5" fill="#C9A227" opacity="0.65"/>
-  <line x1="258" y1="90" x2="258" y2="138" stroke="#FFD700" stroke-width="1.5"/>
-  <!-- door handle -->
-  <rect x="252" y="112" width="5" height="10" rx="2" fill="#FFD700" opacity="0.8"/>
+    <!-- door near front -->
+    <rect x="276" y="80" width="22" height="44" rx="3" fill="#0b0b0c" stroke="#2c2c30" stroke-width="1"/>
+    <line x1="287" y1="82" x2="287" y2="122" stroke="#2c2c30"/>
 
-  <!-- ── TAIL LIGHTS ── -->
-  <rect x="266" y="90" width="12" height="20" rx="3" fill="#FF3B30" opacity="0.85"/>
-  <rect x="266" y="90" width="12" height="8" rx="3" fill="#FF6B6B" opacity="0.5"/>
+    <!-- front: headlight + DRL + bumper -->
+    <path d="M308 98 L322 98 Q324 98 324 101 L324 108 L310 108 Z" fill="#fff8d8"/>
+    <rect x="304" y="94" width="18" height="2" rx="1" fill="#fff" opacity=".85" class="tt-drl"/>
+    <rect x="300" y="122" width="26" height="6" rx="3" fill="#1d1d20"/>
+    <!-- mirror -->
+    <path d="M314 34 Q326 34 326 46 L326 54" stroke="#1d1d20" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="322" y="52" width="7" height="12" rx="2" fill="#1d1d20"/>
 
-  <!-- ── TRIPATHI TRAVELS text ── -->
-  <text x="148" y="118" font-family="sans-serif" font-size="9" fill="#D4AF37" text-anchor="middle" letter-spacing="2.5" opacity="0.85" font-weight="600">TRIPATHI TRAVELS</text>
+    <!-- rear: tail light -->
+    <rect x="38" y="84" width="6" height="18" rx="2" fill="#ff3b30"/>
+    <rect x="38" y="84" width="6" height="6" rx="2" fill="#ff8a80" opacity=".7"/>
 
-  <!-- ── WHEELS ── -->
-  <circle cx="76" cy="146" r="20" fill="#0D0D0D"/>
-  <circle cx="76" cy="146" r="14" fill="#1a1a1a"/>
-  <circle cx="76" cy="146" r="8" fill="#D4AF37"/>
-  <circle cx="76" cy="146" r="4" fill="#0D0D0D"/>
-  <circle cx="76" cy="134" r="2.5" fill="#555"/>
-  <circle cx="76" cy="158" r="2.5" fill="#555"/>
-  <circle cx="64" cy="146" r="2.5" fill="#555"/>
-  <circle cx="88" cy="146" r="2.5" fill="#555"/>
+    <!-- luggage bay seams -->
+    <g stroke="#2c2c30" stroke-width="1">
+      <line x1="112" y1="114" x2="112" y2="127"/><line x1="160" y1="112" x2="160" y2="127"/><line x1="208" y1="110" x2="208" y2="127"/>
+    </g>
+  </g>
 
-  <circle cx="218" cy="146" r="20" fill="#0D0D0D"/>
-  <circle cx="218" cy="146" r="14" fill="#1a1a1a"/>
-  <circle cx="218" cy="146" r="8" fill="#D4AF37"/>
-  <circle cx="218" cy="146" r="4" fill="#0D0D0D"/>
-  <circle cx="218" cy="134" r="2.5" fill="#555"/>
-  <circle cx="218" cy="158" r="2.5" fill="#555"/>
-  <circle cx="206" cy="146" r="2.5" fill="#555"/>
-  <circle cx="230" cy="146" r="2.5" fill="#555"/>
+  <!-- wheel arches -->
+  <path d="M68 128 A26 26 0 0 1 120 128 Z" fill="#050505"/>
+  <path d="M232 128 A26 26 0 0 1 284 128 Z" fill="#050505"/>
+
+  <!-- wheels -->
+  <g class="tt-wheel">
+    <circle cx="94" cy="128" r="20" fill="#0d0d0d"/><circle cx="94" cy="128" r="13" fill="#2a2a2e"/>
+    <circle cx="94" cy="128" r="11" fill="none" stroke="url(#ttGold)" stroke-width="2"/>
+    <g stroke="#D4AF37" stroke-width="2" stroke-linecap="round">
+      <line x1="94" y1="118" x2="94" y2="138"/><line x1="84" y1="128" x2="104" y2="128"/>
+      <line x1="87" y1="121" x2="101" y2="135"/><line x1="101" y1="121" x2="87" y2="135"/>
+    </g>
+    <circle cx="94" cy="128" r="3.5" fill="#D4AF37"/>
+  </g>
+  <g class="tt-wheel">
+    <circle cx="258" cy="128" r="20" fill="#0d0d0d"/><circle cx="258" cy="128" r="13" fill="#2a2a2e"/>
+    <circle cx="258" cy="128" r="11" fill="none" stroke="url(#ttGold)" stroke-width="2"/>
+    <g stroke="#D4AF37" stroke-width="2" stroke-linecap="round">
+      <line x1="258" y1="118" x2="258" y2="138"/><line x1="248" y1="128" x2="268" y2="128"/>
+      <line x1="251" y1="121" x2="265" y2="135"/><line x1="265" y1="121" x2="251" y2="135"/>
+    </g>
+    <circle cx="258" cy="128" r="3.5" fill="#D4AF37"/>
+  </g>
 </svg></div>
     <div class="pre-track"><div class="pre-fill" id="preFill"></div></div>
   </div>
@@ -3426,14 +3487,27 @@ function toggleDark(){
   <button class="rv-close" onclick="closeReviewPopup()" aria-label="Close">✕</button>
   <h3>🌟 Enjoyed your journey?</h3>
   <p>Share your experience — it helps others travel with confidence.</p>
+  <div class="rv-form">
   <div class="rv-stars-input" id="rvStarsInput">
-    <span data-v="1">★</span><span data-v="2">★</span>
-    <span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span>
+    <span data-v="1" class="lit">★</span><span data-v="2" class="lit">★</span>
+    <span data-v="3" class="lit">★</span><span data-v="4" class="lit">★</span><span data-v="5" class="lit">★</span>
   </div>
   <input class="rv-input" id="rvName" placeholder="Your name" maxlength="60">
-  <textarea class="rv-input" id="rvText" rows="3" placeholder="Write your review..." maxlength="300"></textarea>
-  <button class="rv-submit" onclick="submitReview()">Submit Review ✓</button>
+  <textarea class="rv-input" id="rvText" rows="3" placeholder="Write your review..." maxlength="600"></textarea>
+  <div class="rv-err" id="rvErr" role="alert"></div>
+  <button class="rv-submit" id="rvSubmit" onclick="submitReview()">Submit Review ✓</button>
+  </div>
+  <div class="rv-thanks" role="status">
+    <div class="big">🙏</div>
+    <b>धन्यवाद! Thank you!</b>
+    <small>Your review has been sent and will appear after approval.</small>
+  </div>
 </div>
+
+<!-- ── FLOATING GIVE-REVIEW BUTTON ── -->
+<button class="review-fab" id="reviewFab" type="button" aria-label="Give a review" onclick="openReviewPopup()">
+  <span class="fab-star">★</span><span class="fab-label">Give Review</span>
+</button>
 
 <!-- ── LIVE REVIEWS SECTION (injected after static testimonials) ── -->
 <script>
@@ -3443,18 +3517,26 @@ const REVIEWS_URL = 'https://script.google.com/macros/s/AKfycbwpMAdh6FZbT9LqlQ-k
 // ── POPUP LOGIC ──
 function closeReviewPopup(){
   document.getElementById('reviewPopup').classList.remove('show');
-  localStorage.setItem('rvPopupDismissed','1');
+  try{ localStorage.setItem('rvPopupDismissed','1'); }catch(e){}
+}
+function openReviewPopup(){
+  const p = document.getElementById('reviewPopup');
+  p.classList.remove('done');
+  document.getElementById('rvErr').textContent = '';
+  p.classList.add('show');
+  setTimeout(()=>document.getElementById('rvName').focus(), 350);
 }
 
 // Trigger popup after WhatsApp click
 document.querySelectorAll('a[href*="wa.me"]').forEach(el=>{
-  el.addEventListener('click',()=>{ localStorage.setItem('rvWhatsappClicked','1'); });
+  el.addEventListener('click',()=>{ try{ localStorage.setItem('rvWhatsappClicked','1'); }catch(e){} });
 });
 
 // On page load: if previously clicked WA and not dismissed → show popup after 30s
 window.addEventListener('DOMContentLoaded',()=>{
-  if(localStorage.getItem('rvWhatsappClicked')==='1' &&
-     localStorage.getItem('rvPopupDismissed')!=='1'){
+  let clicked='', dismissed='';
+  try{ clicked=localStorage.getItem('rvWhatsappClicked'); dismissed=localStorage.getItem('rvPopupDismissed'); }catch(e){}
+  if(clicked==='1' && dismissed!=='1'){
     setTimeout(()=>{
       document.getElementById('reviewPopup').classList.add('show');
     }, 5000); // 5s after returning from WhatsApp
@@ -3462,7 +3544,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 });
 
 // Star rating input
-let rvRating = 0;
+let rvRating = 5; // 5 stars selected by default
 document.getElementById('rvStarsInput').querySelectorAll('span').forEach((s,i,all)=>{
   s.addEventListener('click',()=>{
     rvRating = +s.dataset.v;
@@ -3478,29 +3560,30 @@ document.getElementById('rvStarsInput').querySelectorAll('span').forEach((s,i,al
   });
 });
 
-// Submit via Google Form OR Apps Script
+// Submit to Apps Script. Visitors can send as many reviews as they like.
 function submitReview(){
-  const name = document.getElementById('rvName').value.trim();
-  const text = document.getElementById('rvText').value.trim();
-  if(!rvRating){alert('Please select a rating ★');return;}
-  if(!name){alert('Please enter your name');return;}
-  if(!text){alert('Please write a review');return;}
+  const nameEl = document.getElementById('rvName'), textEl = document.getElementById('rvText');
+  const err = document.getElementById('rvErr'), btn = document.getElementById('rvSubmit');
+  const name = nameEl.value.trim(), text = textEl.value.trim();
+  if(!name){ err.textContent = 'Please enter your name'; nameEl.focus(); return; }
+  if(!text){ err.textContent = 'Please write a few words about your trip'; textEl.focus(); return; }
+  err.textContent = ''; btn.disabled = true; btn.textContent = 'Sending…';
 
-  // POST to Apps Script (Ishan sets this URL)
   fetch(REVIEWS_URL+'?action=post', {
     method:'POST',
-    headers:{'Content-Type':'text/plain'},// Apps Script needs text/plain for doPost
-    body: JSON.stringify({name, rating:rvRating, text, date: new Date().toLocaleDateString('en-IN')})
+    headers:{'Content-Type':'text/plain'}, // Apps Script needs text/plain for doPost
+    body: JSON.stringify({action:'post', name, rating:rvRating, text, date: new Date().toLocaleDateString('en-IN')})
   }).then(()=>{
-    document.getElementById('reviewPopup').innerHTML =
-      '<div style="text-align:center;padding:20px"><div style="font-size:2rem">🙏</div>' +
-      '<p style="color:#D4AF37;font-weight:700;margin-top:8px">धन्यवाद! Thank you!</p>' +
-      '<p style="color:rgba(255,255,255,0.4);font-size:.8rem">Your review has been submitted for approval.</p></div>';
-    localStorage.setItem('rvPopupDismissed','1');
-    setTimeout(closeReviewPopup, 3000);
+    const p = document.getElementById('reviewPopup');
+    p.classList.add('done');
+    try{ localStorage.setItem('rvPopupDismissed','1'); }catch(e){}
+    // reset the form so another review can be written next time
+    nameEl.value = ''; textEl.value = ''; rvRating = 5;
+    document.querySelectorAll('#rvStarsInput span').forEach(x=>x.classList.add('lit'));
+    setTimeout(()=>{ p.classList.remove('show'); setTimeout(()=>p.classList.remove('done'), 600); }, 3000);
   }).catch(()=>{
-    alert('Could not submit. Please try WhatsApp: +91 6394375269');
-  });
+    err.textContent = 'Could not send. Please try again or WhatsApp +91 6394375269';
+  }).finally(()=>{ btn.disabled = false; btn.textContent = 'Submit Review ✓'; });
 }
 
 // ── LOAD LIVE REVIEWS FROM GOOGLE SHEETS ──
