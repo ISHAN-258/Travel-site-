@@ -18,3 +18,6 @@ User-agent: Bingbot
 Allow: /
 Disallow: /admin.html
 Crawl-delay: 2
+
+User-agent: *
+Disallow: /agency-demo/
