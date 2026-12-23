@@ -3,7 +3,6 @@ Allow: /
 
 # Admin page stays out of search results
 Disallow: /admin.html
-Disallow: /agency-demo/
 
 # Sitemap location
 Sitemap: https://tripathitravels.com/sitemap.xml
@@ -12,12 +11,10 @@ Sitemap: https://tripathitravels.com/sitemap.xml
 User-agent: Googlebot
 Allow: /
 Disallow: /admin.html
-Disallow: /agency-demo/
 Crawl-delay: 1
 
 # Bing
 User-agent: Bingbot
 Allow: /
 Disallow: /admin.html
-Disallow: /agency-demo/
 Crawl-delay: 2
