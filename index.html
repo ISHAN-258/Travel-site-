@@ -3126,7 +3126,7 @@ function handleSubmit(e){
 
   msg+=`📅 *Departure:* ${date}\n`;
 
-  if(ret) msg+=`🔄 *Return:* ${ret}\n`;
+  if(ret){ msg+=`🔄 *Return:* ${ret}\n`; const days=Math.round((new Date(ret)-new Date(date))/864e5)+1; if(days>0) msg+=`🗓 *Trip length:* ${days} day${days>1?'s':''}\n`; }
 
   msg+=`🚌 *Vehicle:* ${vehicle}\n`;
 
@@ -3623,6 +3623,70 @@ function loadLiveReviews(){
 }
 
 document.addEventListener('DOMContentLoaded', loadLiveReviews);
+</script>
+
+<script>
+// ── BOOKING FORM HELPERS (behaviour only, no visual changes)
+// 1) keeps a half-filled form if the visitor reloads or comes back later
+// 2) return date can't be before departure
+// 3) checks the mobile number is a real 10-digit Indian number
+// 4) picks a vehicle that fits the passenger count, until the visitor picks one
+(function(){
+  const f = document.getElementById('bookingForm');
+  if(!f) return;
+  const KEY = 'ttBookingDraft';
+  const fields = ['name','mobile','pickup','dest','date','return','vehicle','passengers','notes'];
+  const el = n => f.querySelector('[name="'+n+'"]');
+  let vehicleTouched = false;
+
+  try{
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    const today = new Date().toISOString().split('T')[0];
+    if(d && Date.now() - (d._t||0) < 14*864e5){
+      fields.forEach(n => {
+        if(d[n] == null || !el(n)) return;
+        if((n==='date' || n==='return') && d[n] < today) return; // old dates are useless
+        el(n).value = d[n];
+      });
+      vehicleTouched = !!d._vt;
+    }
+  }catch(e){}
+
+  function save(){
+    const d = { _t: Date.now(), _vt: vehicleTouched };
+    fields.forEach(n => { if(el(n)) d[n] = el(n).value; });
+    try{ localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){}
+  }
+  f.addEventListener('input', save);
+  f.addEventListener('change', save);
+  f.addEventListener('reset', () => { vehicleTouched = false; try{ localStorage.removeItem(KEY); }catch(e){} });
+
+  const dep = el('date'), ret = el('return');
+  function syncReturn(){
+    if(!dep.value) return;
+    ret.min = dep.value;
+    if(ret.value && ret.value < dep.value) ret.value = '';
+  }
+  dep.addEventListener('change', syncReturn); syncReturn();
+
+  const mob = el('mobile');
+  function checkMobile(){
+    const digits = mob.value.replace(/\D/g,'').replace(/^(91|0)(?=\d{10}$)/,'');
+    mob.setCustomValidity(mob.value.trim() === '' || /^[6-9]\d{9}$/.test(digits) ? '' : 'Please enter a 10-digit mobile number (e.g. 98765 43210)');
+  }
+  mob.addEventListener('input', checkMobile);
+  mob.addEventListener('blur', checkMobile);
+
+  const veh = el('vehicle'), pax = el('passengers');
+  veh.addEventListener('change', () => { vehicleTouched = true; save(); });
+  pax.addEventListener('input', () => {
+    if(vehicleTouched) return;
+    const n = parseInt(pax.value, 10);
+    if(!n) return;
+    const pick = n <= 30 ? 'Mini Bus (Non-AC)' : n <= 45 ? 'Sleeper AC Bus' : n <= 55 ? 'Wedding Coach' : 'Custom / Not Sure';
+    if([...veh.options].some(o => o.value === pick)) veh.value = pick;
+  });
+})();
 </script>
 
 </body>
